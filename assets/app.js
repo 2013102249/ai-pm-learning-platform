@@ -36,6 +36,42 @@
   const CATS = D.glossary.cats;
   const QUIZ_TYPES = Array.from(new Set(QUIZ.map(q => q.qtype))).sort();
   const QB_LEVELS = ['初级', '中级', '高级'];
+  /* ---------------- 每日术语视频 ---------------- */
+  const VID = (typeof window !== 'undefined' && window.APP_VIDEOS) || {};
+  const vidTime = (n) => { const s = Math.max(0, Math.round(Number(n) || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+  function videoBlock(id) {
+    const v = VID[id];
+    if (!v) return '';
+    const chaps = (v.terms || []).map((t, i) =>
+      '<button class="vid-chap" data-act="vid-seek" data-t="' + t.t + '">' +
+      '<span class="n">' + String(i + 1).padStart(2, '0') + '</span>' +
+      '<span class="nm">' + esc(t.name) + '</span>' +
+      '<span class="ts">' + vidTime(t.t) + '</span></button>').join('');
+    return '<div class="card pad vid-card">' +
+      '<div class="card-title"><span class="ico">▶</span>本讲术语视频' +
+      '<span class="chip" style="margin-left:8px">' + (v.terms || []).length + ' 个术语 · ' + vidTime(v.dur) + '</span>' +
+      '<span style="margin-left:auto"><a class="btn ghost sm" href="' + v.src + '" download>下载视频</a></span></div>' +
+      '<div class="vid-wrap"><div class="vid-player">' +
+      '<video controls playsinline preload="metadata" poster="' + v.poster + '" src="' + v.src + '"></video></div>' +
+      '<div class="vid-chaps-wrap"><div class="vid-chaps-title">术语章节 · 点击跳转到该术语</div>' +
+      '<div class="vid-chaps">' + chaps + '</div></div></div></div>';
+  }
+
+  function videoWeek(w) {
+    const items = w.days.map((x) => {
+      const v = VID[x.id];
+      if (!v) return '';
+      return '<a class="vid-mini" href="#/learn/' + x.id + '"><img src="' + v.poster + '" alt="">' +
+        '<span><b>' + esc(x.id) + '</b><i>' + esc(x.title) + '</i>' +
+        '<em>' + (v.terms || []).length + ' 个术语 · ' + vidTime(v.dur) + '</em></span></a>';
+    }).join('');
+    if (!items) return '';
+    return '<div class="card pad vid-card"><div class="card-title"><span class="ico">▶</span>本周术语视频' +
+      '<span class="chip" style="margin-left:8px">5 条 · 按天对应</span></div>' +
+      '<div class="vid-list">' + items + '</div></div>';
+  }
+
   const FILE_ICONS = { '教案': '▤', '导学案': '◈', '讲课稿': '▦', '播客稿': '♪', '分层习题': '✎', 'PPT 大纲': '▣', '配图清单': '◉', '交互说明': '⚙' };
 
   const dayInfo = (id) => {
@@ -413,7 +449,7 @@
 
     if (isWE) {
       const deliveries = w.days.map(x => x.deliverable);
-      return head + '<div class="card pad"><div class="card-title"><span class="ico">◇</span>本周综合输出</div>' +
+      return head + videoWeek(w) + '<div class="card pad"><div class="card-title"><span class="ico">◇</span>本周综合输出</div>' +
         '<p style="font-size:13px;line-height:1.9">' + esc(w.weekend) + '</p><div class="divider"></div>' +
         '<div class="card-title"><span class="ico">✓</span>交付物归档清单</div><div class="check-list">' +
         deliveries.map((t, i) => { const k = w.id + '-WE-' + i; const on = S.tasks[k]; return '<div class="check' + (on ? ' on' : '') + '" data-act="toggle-task" data-key="' + k + '"><span class="box">' + (on ? '✓' : '') + '</span><span class="txt">' + esc(t) + '</span></div>'; }).join('') +
@@ -451,6 +487,7 @@
       (next ? '<a class="btn gray sm" href="#/learn/' + next + '">下一天 →</a>' : '') + '</div>' +
       '<button class="btn' + (S.dayDone.includes(d.id) ? ' gray' : '') + ' sm" data-act="toggle-day" data-id="' + d.id + '">' + (S.dayDone.includes(d.id) ? '✓ 已完成' : '标记今日完成') + '</button></div>' +
 
+      videoBlock(d.id) +
       '<div class="learn-grid">' +
       '<div class="card pad"><div class="card-title"><span class="ico">◈</span>理论知识地图</div>' +
       '<div class="point-list">' + d.points.map((x, i) => '<div class="point"><span class="n">' + (i + 1) + '</span><span>' + esc(x) + '</span></div>').join('') + '</div>' +
@@ -799,6 +836,12 @@
     const act = t.dataset.act, v = t.dataset.v, id = t.dataset.id;
     switch (act) {
       case 'go': location.hash = t.dataset.to; break;
+      case 'vid-seek': {
+        const card = t.closest('.vid-card');
+        const vd = card && card.querySelector('video');
+        if (vd) { vd.currentTime = Number(t.dataset.t) || 0; const p = vd.play(); if (p && p.catch) p.catch(() => {}); }
+        break;
+      }
       case 'toggle-day': toggleIn(S.dayDone, id); save(); render(); toast(S.dayDone.includes(id) ? '已完成 ' + id : '已取消完成标记'); break;
       case 'toggle-task': S.tasks[t.dataset.key] = !S.tasks[t.dataset.key]; save(); render(); break;
       case 'toggle-deliver': toggleIn(S.deliverables, t.dataset.key); save(); render(); break;

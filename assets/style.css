@@ -420,3 +420,35 @@ html.need-login .login-gate{display:flex}
   .heat-cell{height:26px;font-size:9px}
   .footer{flex-direction:column;gap:6px}
 }
+
+/* ---------------- 每日术语视频 ---------------- */
+.vid-card{margin-bottom:14px}
+.vid-wrap{display:grid;grid-template-columns:268px 1fr;gap:20px;align-items:start;margin-top:4px}
+.vid-player{width:100%;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#0A0812;
+  box-shadow:0 10px 26px rgba(93,63,211,.20);border:1px solid var(--line)}
+.vid-player video{display:block;width:100%;height:100%;object-fit:contain;background:#0A0812}
+.vid-chaps-title{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.4px;margin-bottom:9px}
+.vid-chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:7px;
+  max-height:300px;overflow:auto;padding-right:4px}
+.vid-chap{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);
+  border-radius:9px;background:#fff;font-size:12.5px;text-align:left;transition:.16s;min-width:0}
+.vid-chap:hover{border-color:#C9B8F5;background:var(--purple-ghost);transform:translateY(-1px)}
+.vid-chap .n{font-size:10px;font-weight:700;color:#fff;padding:1px 5px;border-radius:5px;
+  background:linear-gradient(135deg,var(--purple),var(--blue));flex:0 0 auto}
+.vid-chap .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.vid-chap .ts{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.vid-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:10px}
+.vid-mini{display:flex;gap:11px;align-items:center;border:1px solid var(--line);border-radius:11px;
+  padding:9px;background:#fff;transition:.16s;min-width:0}
+.vid-mini:hover{border-color:#C9B8F5;box-shadow:var(--shadow);transform:translateY(-1px)}
+.vid-mini img{width:46px;height:82px;object-fit:cover;border-radius:6px;background:#0A0812;flex:0 0 auto}
+.vid-mini span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.vid-mini b{font-size:10.5px;letter-spacing:.4px;color:var(--purple);font-weight:700}
+.vid-mini i{font-size:12.5px;font-style:normal;color:var(--ink);line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vid-mini em{font-size:10.5px;font-style:normal;color:var(--faint)}
+@media(max-width:860px){
+  .vid-wrap{grid-template-columns:1fr;gap:14px}
+  .vid-player{max-width:300px;margin:0 auto}
+  .vid-chaps{max-height:none;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+}
